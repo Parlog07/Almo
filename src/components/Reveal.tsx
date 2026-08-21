@@ -1,7 +1,36 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode } from 'react'
 
-export function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+interface RevealProps {
+  children: ReactNode
+  className?: string
+  delay?: number
+  direction?: 'up' | 'down' | 'left' | 'right'
+}
+
+export function Reveal({ children, className = '', delay = 0, direction = 'up' }: RevealProps) {
   const reduced = useReducedMotion()
-  return <motion.div className={className} initial={false} whileInView={reduced ? undefined : { opacity: [0.92, 1], y: [12, 0] }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .55, delay }}>{children}</motion.div>
+
+  const offset = {
+    up: { y: 24, x: 0 },
+    down: { y: -24, x: 0 },
+    left: { x: 24, y: 0 },
+    right: { x: -24, y: 0 }
+  }[direction]
+
+  if (reduced) {
+    return <div className={className}>{children}</div>
+  }
+
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, ...offset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  )
 }
